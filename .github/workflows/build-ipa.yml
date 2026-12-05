@@ -14,8 +14,8 @@ jobs:
       - name: Install xcodegen
         run: brew install xcodegen
 
-      - name: Generate Xcode project
-        run: xcodegen -projectMacroSnap.xcodeproj
+      - name: Generate Xcode Project
+         run: xcodegen generate
 
       - name: Build Archive
         run: |
