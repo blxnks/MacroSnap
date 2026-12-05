@@ -1,41 +1,42 @@
-name: Build IPA
+name: Build Unsigned iOS IPA
 
 on:
   push:
-    branches: [ main ]
+    branches: [ "main" ]
 
 jobs:
   build:
     runs-on: macos-latest
     steps:
-      - name: Checkout code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install xcodegen
+      - name: Install XcodeGen
         run: brew install xcodegen
 
-      - name: Generate Xcode Project
-         run: xcodegen generate
+      - name: Generate Xcode project
+        run: xcodegen generate
 
-      - name: Build Archive
+      - name: Build unsigned archive
         run: |
           xcodebuild archive \
-            -workspace MacroSnap.xcworkspace \
+            -project MacroSnap.xcodeproj \
             -scheme MacroSnap \
-            -destination 'generic/platform=iOS' \
+            -sdk iphoneos \
+            -configuration Release \
+            -archivePath "$RUNNER_TEMP/MacroSnap.xcarchive" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            archive_path: "./build"
+            CODE_SIGN_IDENTITY=""
 
-      - name: Export IPA
+      - name: Package IPA
         run: |
-          mkdir -p Payload
-          cp -r ./build/Products/Applications/MacroSnap.app Payload/
-          zip MacroSnap-unsigned.ipa Payload/
-          
-      - name: Upload Artifact
+          mkdir -p "$RUNNER_TEMP/ipa_build/Payload"
+          cp -R "$RUNNER_TEMP/MacroSnap.xcarchive/Products/Applications/MacroSnap.app" "$RUNNER_TEMP/ipa_build/Payload/"
+          (cd "$RUNNER_TEMP/ipa_build" && zip -r "$RUNNER_TEMP/MacroSnap-unsigned.ipa" Payload)
+
+      - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MacroSnap-unsigned
-          path: MacroSnap-unsigned.ipa
+          name: MacroSnap-ipa
+          path: ${{ runner.temp }}/MacroSnap-unsigned.ipa
