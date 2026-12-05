@@ -1,0 +1,9 @@
+name: MacroSnap
+ios:
+  deployment_target: "17.0"
+  bundle_identifier: "com.example.macrosnap"
+  info_plist:
+    NSCameraUsageDescription: "MacroSnap needs access to your camera to scan meals."
+    NSPhotoLibraryUsageDescription: "MacroSnap needs access to your photo library to import meal photos."
+  sources:
+    - Sources
