@@ -19,11 +19,11 @@ struct MacroChartView: View {
                     Chart {
                         ForEach(0..<7, id: \.self) { i in
                             // Mock data for the chart
-                            BarMark(x: .value("Day", i), y: .value("Protein", Double.random(in: 50...150)), label: .value("Type", "Protein"))
+                            BarMark(x: .value("Day", i), y: .value("Protein", Double.random(in: 50...150)))
                                 .foregroundStyle(.blue)
-                            BarMark(x: .value("Day", i), y: .value("Carbs", Double.random(in: 50...150)), label: .value("Type", "Carbs"))
+                            BarMark(x: .value("Day", i), y: .value("Carbs", Double.random(in: 50...150)))
                                 .foregroundStyle(.orange)
-                            BarMark(x: .value("Day", i), y: .value("Fat", Double.random(in: 50...150)), label: .value("Type", "Fat"))
+                            BarMark(x: .value("Day", i), y: .value("Fat", Double.random(in: 50...150)))
                                 .foregroundStyle(.red)
                         }
                     }
