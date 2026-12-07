@@ -59,11 +59,16 @@ struct FoodScannerView: View {
                     Image(systemName: "camera")
                 }
                 .onChange(of: selectedItem) {
-                    if let newItem = selectedItem, let data = try? Data(contentsOf: newItem.fileURL), let uiImage = UIImage(data: data) {
-                        analyzer.analyzeFood(image: uiImage) { items in
-                            if let first = items.first {
-                                self.currentItem = first
-                                self.grams = first.grams
+                    if let newItem = selectedItem {
+                        Task {
+                            if let data = try? await newItem.loadTransferable(type: Data.self),
+                               let uiImage = UIImage(data: data) {
+                                analyzer.analyzeFood(image: uiImage) { items in
+                                    if let first = items.first {
+                                        self.currentItem = first
+                                        self.grams = first.grams
+                                    }
+                                }
                             }
                         }
                     }
