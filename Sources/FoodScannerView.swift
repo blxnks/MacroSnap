@@ -22,10 +22,7 @@ struct FoodScannerView: View {
                         
                         VStack {
                             Text("Weight: \(Int(item.grams))g")
-                            Slider(value: Binding(
-                                get: { item.grams },
-                                set: { item.grams = $0 }
-                            ), in: 50...500)
+                            Slider(value: $item.grams, in: 50...500)
                         }
                         .padding()
                         
@@ -58,7 +55,7 @@ struct FoodScannerView: View {
                 PhotosPicker(selection: $selectedItem) {
                     Image(systemName: "camera")
                 }
-                .onChange(of: selectedItem) { _, newItem in
+                .onChange(of: selectedItem) { newItem in
                     if let newItem = newItem, let data = try? Data(contentsOf: newItem.fileURL), let uiImage = UIImage(data: data) {
                         analyzer.analyzeFood(image: uiImage) { items in
                             if let first = items.first {
