@@ -9,7 +9,6 @@ class FoodAnalyzer {
         }
         
         let request = VNClassifyImageRequest()
-        request.recognitionCandidates = 3
         
         let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
         
@@ -24,7 +23,7 @@ class FoodAnalyzer {
                 
                 // Since we don't have a custom CoreML model yet, we simulate detection
                 // based on the first result or a fallback.
-                let topResult = results.first?.identifier ?? "Chicken Breast"
+                let topResult = results.prefix(3).first?.identifier ?? "Chicken Breast"
                 
                 let db = MealStore.foodDatabase[topResult] ?? (150, 10, 10, 5)
                 

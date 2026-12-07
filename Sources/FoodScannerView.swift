@@ -3,17 +3,19 @@ import PhotosUI
 
 struct FoodScannerView: View {
     @EnvironmentObject var mealStore: MealStore
-    @State private var selectedItem: FoodItem?
+    @State private var selectedItem: PhotosPickerItem?
     @State private var detectedItems: [FoodItem] = []
     @State private var isPicking: Bool = false
     @State private var showCamera = false
+    
+    @State private var currentItem: FoodItem?
     
     private let analyzer = FoodAnalyzer()
     
     var body: some View {
         NavigationStack {
             VStack {
-                if let item = selectedItem {
+                if let item = currentItem {
                     VStack(spacing: 20) {
                         Text("Detected: \(item.name)")
                             .font(.title)
@@ -30,7 +32,7 @@ struct FoodScannerView: View {
                         Button("Log Meal") {
                             mealStore.addMeal(items: [item])
                             detectedItems.removeAll()
-                            selectedItem = nil
+                            currentItem = nil
                         }
                         .buttonStyle(.borderedProminent)
                         .tint(.green)
@@ -56,11 +58,11 @@ struct FoodScannerView: View {
                 PhotosPicker(selection: $selectedItem) {
                     Image(systemName: "camera")
                 }
-                .onChange(of: selectedItem) { newValue in
-                    if let newValue = newValue, let uiImage = newValue.image {
+                .onChange(of: selectedItem) { _, newItem in
+                    if let newItem = newItem, let data = try? Data(contentsOf: newItem.fileURL), let uiImage = UIImage(data: data) {
                         analyzer.analyzeFood(image: uiImage) { items in
                             if let first = items.first {
-                                self.selectedItem = first
+                                self.currentItem = first
                             }
                         }
                     }
