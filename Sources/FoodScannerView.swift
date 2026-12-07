@@ -9,6 +9,7 @@ struct FoodScannerView: View {
     @State private var showCamera = false
     
     @State private var currentItem: FoodItem?
+    @State private var grams: Double = 100.0
     
     private let analyzer = FoodAnalyzer()
     
@@ -21,13 +22,15 @@ struct FoodScannerView: View {
                             .font(.title)
                         
                         VStack {
-                            Text("Weight: \(Int(item.grams))g")
-                            Slider(value: $item.grams, in: 50...500)
+                            Text("Weight: \(Int(grams))g")
+                            Slider(value: $grams, in: 50...500)
                         }
                         .padding()
                         
                         Button("Log Meal") {
-                            mealStore.addMeal(items: [item])
+                            var finalItem = item
+                            finalItem.grams = grams
+                            mealStore.addMeal(items: [finalItem])
                             detectedItems.removeAll()
                             currentItem = nil
                         }
@@ -55,11 +58,12 @@ struct FoodScannerView: View {
                 PhotosPicker(selection: $selectedItem) {
                     Image(systemName: "camera")
                 }
-                .onChange(of: selectedItem) { newItem in
-                    if let newItem = newItem, let data = try? Data(contentsOf: newItem.fileURL), let uiImage = UIImage(data: data) {
+                .onChange(of: selectedItem) {
+                    if let newItem = selectedItem, let data = try? Data(contentsOf: newItem.fileURL), let uiImage = UIImage(data: data) {
                         analyzer.analyzeFood(image: uiImage) { items in
                             if let first = items.first {
                                 self.currentItem = first
+                                self.grams = first.grams
                             }
                         }
                     }
