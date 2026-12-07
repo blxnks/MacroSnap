@@ -13,6 +13,7 @@ targets:
       base:
         INFOPLIST_KEY_NSCameraUsageDescription: "MacroSnap uses the camera to photograph meals for macro tracking."
         INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "MacroSnap accesses your photo library to analyze saved meal photos."
+        GENERATE_INFOPLIST_FILE: "YES"
 schemes:
   MacroSnap:
     build:
